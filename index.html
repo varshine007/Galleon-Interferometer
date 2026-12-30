@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Galleon Interferometer</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="hud-bar">
+      <div class="brand">
+        <span class="compass-icon">✦</span>
+        <div>
+          <h1>Galleon Interferometer</h1>
+          <p id="level-subtitle">Level 1 — Calm Harbor</p>
+        </div>
+      </div>
+
+      <div class="hud-stats">
+        <div class="stat-pill">
+          <span class="label">HULL</span>
+          <div class="bar"><div id="hull-bar" class="bar-fill hull"></div></div>
+        </div>
+        <div class="stat-pill">
+          <span class="label">PHASE</span>
+          <span id="phase-readout" class="value">0°</span>
+        </div>
+        <div class="stat-pill">
+          <span class="label">BEACONS</span>
+          <span id="beacon-readout" class="value">0 / 1</span>
+        </div>
+        <div class="stat-pill">
+          <span class="label">SCORE</span>
+          <span id="score-readout" class="value">0</span>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button id="btn-audio" title="Toggle Audio (M)">🔊</button>
+        <button id="btn-restart" title="Restart Level (R)">↻</button>
+        <button id="btn-pause" title="Pause (P)">⏸</button>
+      </div>
+    </header>
+
+    <main class="stage-wrap">
+      <canvas id="game-canvas" width="960" height="580"></canvas>
+
+      <div id="overlay" class="overlay visible">
+        <div class="modal">
+          <div class="modal-badge">NAUTICAL WAVE PHYSICS</div>
+          <h2 id="overlay-title">Galleon Interferometer</h2>
+          <p id="overlay-text">
+            Sail through coherent ocean wave fields. Align constructive crests to charge Resonance Beacons,
+            and glide along calm destructive troughs to slip past Acoustic Mines.
+          </p>
+          <div class="controls-grid">
+            <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>Arrows</kbd> Sail &amp; Steer</div>
+            <div><kbd>Space</kbd> / Click Fire Phase Pulse</div>
+            <div><kbd>Q</kbd> / <kbd>E</kbd> Shift Phase (&phi;)</div>
+            <div><kbd>P</kbd> Pause &nbsp;&bull;&nbsp; <kbd>R</kbd> Restart &nbsp;&bull;&nbsp; <kbd>M</kbd> Mute</div>
+          </div>
+          <button id="btn-start" class="primary-btn">Set Sail</button>
+        </div>
+      </div>
+    </main>
+
+    <footer class="status-bar">
+      <span id="level-hint">Steer into the glowing Resonance Beacon and pulse your bow wave.</span>
+      <span id="field-readout">Field Amplitude: 0.00</span>
+    </footer>
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/waves.js"></script>
+  <script src="js/collision.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

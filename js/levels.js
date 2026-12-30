@@ -1,0 +1,113 @@
+window.GI = window.GI || {};
+
+GI.Levels = [
+  {
+    name: "Level 1 — Calm Harbor",
+    hint: "Sail into the golden Resonance Beacon. Pulse with Space to charge it faster!",
+    player: { x: 140, y: 290, angle: 0 },
+    emitters: [
+      { x: 480, y: 290, amp: 1.0, k: 0.068, omega: 2.6, phase: 0 },
+    ],
+    beacons: [
+      { x: 770, y: 290, r: 28, charge: 0, targetPhase: null },
+    ],
+    mines: [],
+    walls: [
+      { x: 350, y: 80, w: 46, h: 120 },
+      { x: 350, y: 380, w: 46, h: 120 },
+    ],
+  },
+  {
+    name: "Level 2 — Twin Lighthouses",
+    hint: "Two coherent lighthouses create an interference pattern. Dodge the Acoustic Mines!",
+    player: { x: 120, y: 290, angle: 0 },
+    emitters: [
+      { x: 420, y: 150, amp: 0.9, k: 0.075, omega: 2.9, phase: 0 },
+      { x: 420, y: 430, amp: 0.9, k: 0.075, omega: 2.9, phase: 0 },
+    ],
+    beacons: [
+      { x: 790, y: 190, r: 26, charge: 0, targetPhase: null },
+      { x: 790, y: 390, r: 26, charge: 0, targetPhase: null },
+    ],
+    mines: [
+      { x: 520, y: 290, r: 16, baseY: 290, ampY: 0, speed: 0 },
+      { x: 640, y: 170, r: 15, baseY: 170, ampY: 45, speed: 1.4 },
+      { x: 640, y: 410, r: 15, baseY: 410, ampY: 45, speed: 1.4 },
+    ],
+    walls: [
+      { x: 260, y: 220, w: 38, h: 140 },
+    ],
+  },
+  {
+    name: "Level 3 — Phase Alignment",
+    hint: "Use Q / E to tune your bow Phase (φ) to match the shielded beacon's target angle.",
+    player: { x: 130, y: 460, angle: -0.4 },
+    emitters: [
+      { x: 290, y: 140, amp: 0.95, k: 0.07, omega: 3.1, phase: Math.PI / 2 },
+      { x: 680, y: 440, amp: 0.95, k: 0.07, omega: 3.1, phase: 0 },
+    ],
+    beacons: [
+      { x: 780, y: 140, r: 28, charge: 0, targetPhase: Math.PI / 2 },
+      { x: 480, y: 300, r: 26, charge: 0, targetPhase: 0 },
+    ],
+    mines: [
+      { x: 380, y: 250, r: 15, baseY: 250, ampY: 60, speed: 1.6 },
+      { x: 590, y: 210, r: 15, baseY: 210, ampY: 70, speed: 1.3 },
+    ],
+    walls: [
+      { x: 240, y: 310, w: 150, h: 36 },
+      { x: 560, y: 370, w: 160, h: 34 },
+    ],
+  },
+  {
+    name: "Level 4 — Coral Reef Channel",
+    hint: "Thread the stone jetties and watch out for patrolling mines in the narrow channel.",
+    player: { x: 110, y: 110, angle: 0.25 },
+    emitters: [
+      { x: 480, y: 120, amp: 0.85, k: 0.08, omega: 3.2, phase: 0 },
+      { x: 480, y: 460, amp: 0.85, k: 0.08, omega: 3.2, phase: Math.PI },
+    ],
+    beacons: [
+      { x: 830, y: 110, r: 25, charge: 0, targetPhase: null },
+      { x: 480, y: 290, r: 25, charge: 0, targetPhase: null },
+      { x: 830, y: 470, r: 25, charge: 0, targetPhase: null },
+    ],
+    mines: [
+      { x: 320, y: 200, r: 15, baseY: 200, ampY: 85, speed: 1.9 },
+      { x: 650, y: 300, r: 15, baseY: 300, ampY: 110, speed: 2.0 },
+      { x: 740, y: 210, r: 14, baseY: 210, ampY: 65, speed: 1.6 },
+    ],
+    walls: [
+      { x: 230, y: 0, w: 36, h: 210 },
+      { x: 230, y: 340, w: 36, h: 240 },
+      { x: 462, y: 170, w: 36, h: 70 },
+      { x: 462, y: 340, w: 36, h: 70 },
+      { x: 690, y: 150, w: 34, h: 280 },
+    ],
+  },
+  {
+    name: "Level 5 — Grand Interferometer",
+    hint: "Three synchronized emitters! Charge all four beacons to master the lagoon.",
+    player: { x: 480, y: 500, angle: -Math.PI / 2 },
+    emitters: [
+      { x: 480, y: 290, amp: 0.9, k: 0.082, omega: 3.3, phase: 0 },
+      { x: 210, y: 160, amp: 0.85, k: 0.074, omega: 3.0, phase: Math.PI / 3 },
+      { x: 750, y: 160, amp: 0.85, k: 0.074, omega: 3.0, phase: -Math.PI / 3 },
+    ],
+    beacons: [
+      { x: 120, y: 100, r: 24, charge: 0, targetPhase: null },
+      { x: 840, y: 100, r: 24, charge: 0, targetPhase: null },
+      { x: 120, y: 470, r: 24, charge: 0, targetPhase: Math.PI / 2 },
+      { x: 840, y: 470, r: 24, charge: 0, targetPhase: Math.PI },
+    ],
+    mines: [
+      { x: 310, y: 290, r: 15, baseY: 290, ampY: 110, speed: 1.8 },
+      { x: 650, y: 290, r: 15, baseY: 290, ampY: 110, speed: 1.8 },
+      { x: 480, y: 130, r: 15, baseY: 130, ampY: 50, speed: 2.2 },
+    ],
+    walls: [
+      { x: 330, y: 270, w: 30, h: 120 },
+      { x: 600, y: 270, w: 30, h: 120 },
+    ],
+  },
+];

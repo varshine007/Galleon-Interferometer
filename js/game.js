@@ -1,0 +1,345 @@
+window.GI = window.GI || {};
+
+(function () {
+  const canvas = document.getElementById("game-canvas");
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width;
+  const H = canvas.height;
+
+  // UI elements
+  const overlay = document.getElementById("overlay");
+  const overlayTitle = document.getElementById("overlay-title");
+  const overlayText = document.getElementById("overlay-text");
+  const btnStart = document.getElementById("btn-start");
+  const btnAudio = document.getElementById("btn-audio");
+  const btnRestart = document.getElementById("btn-restart");
+  const btnPause = document.getElementById("btn-pause");
+  const levelSubtitle = document.getElementById("level-subtitle");
+  const levelHint = document.getElementById("level-hint");
+  const hullBar = document.getElementById("hull-bar");
+  const phaseReadout = document.getElementById("phase-readout");
+  const beaconReadout = document.getElementById("beacon-readout");
+  const scoreReadout = document.getElementById("score-readout");
+  const fieldReadout = document.getElementById("field-readout");
+
+  let mode = "title"; // title | playing | paused | levelclear | gameover | victory
+  let levelIndex = 0;
+  let score = 0;
+  let lastTs = 0;
+  let chimeTimer = 0;
+
+  let state = {
+    time: 0,
+    player: { x: 120, y: 290, vx: 0, vy: 0, angle: 0, r: 16, phase: 0, hull: 100, invuln: 0 },
+    emitters: [],
+    beacons: [],
+    mines: [],
+    walls: [],
+    pulses: [],
+    particles: [],
+    wake: [],
+    wakeTimer: 0,
+  };
+
+  function loadLevel(idx) {
+    levelIndex = idx;
+    const def = GI.Levels[idx];
+    state.time = 0;
+    state.player = {
+      x: def.player.x,
+      y: def.player.y,
+      vx: 0,
+      vy: 0,
+      angle: def.player.angle || 0,
+      r: 16,
+      phase: 0,
+      hull: 100,
+      invuln: 0,
+    };
+    state.emitters = def.emitters.map((e) => ({ ...e }));
+    state.beacons = def.beacons.map((b) => ({ ...b, charge: 0 }));
+    state.mines = def.mines.map((m) => ({ ...m }));
+    state.walls = def.walls.map((w) => ({ ...w }));
+    state.pulses = [];
+    state.particles = [];
+    state.wake = [];
+    state.wakeTimer = 0;
+
+    levelSubtitle.textContent = def.name;
+    levelHint.textContent = def.hint;
+    updateHUD(0);
+  }
+
+  function showOverlay(title, text, btnLabel) {
+    overlayTitle.textContent = title;
+    overlayText.textContent = text;
+    btnStart.textContent = btnLabel;
+    overlay.classList.add("visible");
+  }
+
+  function hideOverlay() {
+    overlay.classList.remove("visible");
+  }
+
+  function spawnParticles(x, y, color, count) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const spd = 40 + Math.random() * 110;
+      state.particles.push({
+        x,
+        y,
+        vx: Math.cos(a) * spd,
+        vy: Math.sin(a) * spd,
+        r: 2 + Math.random() * 3,
+        life: 0.6 + Math.random() * 0.4,
+        color,
+      });
+    }
+  }
+
+  function phaseDelta(a, b) {
+    let d = (a - b) % (Math.PI * 2);
+    if (d > Math.PI) d -= Math.PI * 2;
+    if (d < -Math.PI) d += Math.PI * 2;
+    return Math.abs(d);
+  }
+
+  function updateHUD(fieldAmp) {
+    hullBar.style.width = Math.max(0, state.player.hull) + "%";
+    const deg = Math.round(((state.player.phase * 180) / Math.PI + 360) % 360);
+    phaseReadout.textContent = deg + "°";
+    const done = state.beacons.filter((b) => b.charge >= 1).length;
+    beaconReadout.textContent = `${done} / ${state.beacons.length}`;
+    scoreReadout.textContent = score;
+    fieldReadout.textContent = `Field Amplitude: ${fieldAmp.toFixed(2)}`;
+  }
+
+  function togglePause() {
+    if (mode === "playing") {
+      mode = "paused";
+      showOverlay("Paused", "Take a moment to chart your course through the waves.", "Resume");
+    } else if (mode === "paused") {
+      mode = "playing";
+      hideOverlay();
+    }
+  }
+
+  function toggleMute() {
+    const muted = GI.Audio.toggleMute();
+    btnAudio.textContent = muted ? "🔇" : "🔊";
+  }
+
+  function restartLevel() {
+    GI.Audio.unlock();
+    GI.Audio.click();
+    loadLevel(levelIndex);
+    mode = "playing";
+    hideOverlay();
+  }
+
+  function update(dt) {
+    state.time += dt;
+    const p = state.player;
+
+    // Phase adjustment
+    if (GI.Input.isDown("KeyQ")) p.phase -= 2.2 * dt;
+    if (GI.Input.isDown("KeyE")) p.phase += 2.2 * dt;
+
+    // Steering & thrust
+    const turnInput =
+      (GI.Input.isDown("KeyD") || GI.Input.isDown("ArrowRight") ? 1 : 0) -
+      (GI.Input.isDown("KeyA") || GI.Input.isDown("ArrowLeft") ? 1 : 0);
+    const thrustInput =
+      (GI.Input.isDown("KeyW") || GI.Input.isDown("ArrowUp") ? 1 : 0) -
+      (GI.Input.isDown("KeyS") || GI.Input.isDown("ArrowDown") ? 0.65 : 0);
+
+    p.angle += turnInput * 2.9 * dt;
+    const thrust = 260 * thrustInput;
+    p.vx += Math.cos(p.angle) * thrust * dt;
+    p.vy += Math.sin(p.angle) * thrust * dt;
+
+    // Subtle wave field buoyancy force
+    const grad = GI.Waves.sampleGradient(p.x, p.y, state.time, state.emitters, state.pulses);
+    p.vx += grad.x * 280 * dt;
+    p.vy += grad.y * 280 * dt;
+
+    // Water drag
+    const drag = Math.exp(-2.6 * dt);
+    p.vx *= drag;
+    p.vy *= drag;
+
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+
+    if (p.invuln > 0) p.invuln -= dt;
+
+    // Phase pulse firing
+    if (GI.Input.consumePulse()) {
+      GI.Audio.unlock();
+      GI.Audio.pulse(p.phase);
+      const bx = p.x + Math.cos(p.angle) * 18;
+      const by = p.y + Math.sin(p.angle) * 18;
+      state.pulses.push(GI.Waves.createPulse(bx, by, p.phase));
+      spawnParticles(bx, by, "#38e4ff", 7);
+    }
+
+    GI.Waves.updatePulses(state.pulses, dt);
+
+    // Wake trail
+    state.wakeTimer += dt;
+    if (state.wakeTimer > 0.05 && Math.hypot(p.vx, p.vy) > 18) {
+      state.wakeTimer = 0;
+      state.wake.push({
+        x: p.x - Math.cos(p.angle) * 16,
+        y: p.y - Math.sin(p.angle) * 16,
+        r: 4,
+        life: 0.9,
+      });
+    }
+    for (let i = state.wake.length - 1; i >= 0; i--) {
+      state.wake[i].r += 14 * dt;
+      state.wake[i].life -= dt * 1.1;
+      if (state.wake[i].life <= 0) state.wake.splice(i, 1);
+    }
+
+    // Particles
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+      const pt = state.particles[i];
+      pt.x += pt.vx * dt;
+      pt.y += pt.vy * dt;
+      pt.vx *= 0.94;
+      pt.vy *= 0.94;
+      pt.life -= dt * 1.4;
+      if (pt.life <= 0) state.particles.splice(i, 1);
+    }
+
+    // Bounds & Wall collisions
+    if (GI.Collision.clampToBounds(p, W, H, p.r)) {
+      GI.Audio.bump();
+    }
+    for (const w of state.walls) {
+      const hit = GI.Collision.circleVsRect(p, w);
+      if (hit && GI.Collision.resolveBounce(p, hit, 0.4)) {
+        GI.Audio.bump();
+      }
+    }
+
+    // Emitter collisions
+    for (const e of state.emitters) {
+      const hit = GI.Collision.circleVsCircle(p, { x: e.x, y: e.y, r: 15 });
+      if (hit && GI.Collision.resolveBounce(p, hit, 0.5)) {
+        GI.Audio.bump();
+      }
+    }
+
+    // Moving mines & collisions
+    for (const m of state.mines) {
+      if (m.ampY) {
+        m.y = m.baseY + Math.sin(state.time * m.speed) * m.ampY;
+      }
+      const hit = GI.Collision.circleVsCircle(p, m);
+      if (hit) {
+        GI.Collision.resolveBounce(p, hit, 0.85);
+        if (p.invuln <= 0) {
+          p.hull -= 34;
+          p.invuln = 1.1;
+          GI.Audio.mineHit();
+          spawnParticles(m.x, m.y, "#ff5b6e", 18);
+          if (p.hull <= 0) {
+            mode = "gameover";
+            showOverlay("Hull Breached", "The Acoustic Mines shattered your galleon. Chart a calmer line!", "Retry Level");
+            return;
+          }
+        }
+      }
+    }
+
+    // Beacons charging
+    const fieldAmp = GI.Waves.sampleField(p.x, p.y, state.time, state.emitters, state.pulses);
+    let allDone = true;
+    chimeTimer -= dt;
+
+    for (const b of state.beacons) {
+      if (b.charge >= 1) continue;
+      allDone = false;
+      const dist = Math.hypot(p.x - b.x, p.y - b.y);
+      if (dist < b.r + p.r + 18) {
+        const phaseOk = b.targetPhase === null || phaseDelta(p.phase, b.targetPhase) < 0.45;
+        if (phaseOk) {
+          const boost = 0.55 + Math.abs(fieldAmp) * 0.45;
+          b.charge += boost * dt;
+          if (chimeTimer <= 0) {
+            chimeTimer = 0.16;
+            GI.Audio.beaconChime(b.charge);
+          }
+          if (b.charge >= 1) {
+            b.charge = 1;
+            score += 250;
+            GI.Audio.beaconComplete();
+            spawnParticles(b.x, b.y, "#3ce5a2", 22);
+          }
+        }
+      }
+    }
+
+    updateHUD(fieldAmp);
+
+    if (allDone && state.beacons.length > 0) {
+      score += 100 + Math.round(p.hull);
+      GI.Audio.levelClear();
+      if (levelIndex + 1 < GI.Levels.length) {
+        mode = "levelclear";
+        showOverlay("Harbor Cleared!", `All Resonance Beacons aligned! Total Score: ${score}`, "Next Level");
+      } else {
+        mode = "victory";
+        showOverlay("Master Navigator!", `You conquered the Grand Interferometer! Final Score: ${score}`, "Play Again");
+      }
+    }
+  }
+
+  function loop(ts) {
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+
+    if (mode === "playing") {
+      update(dt);
+    } else if (mode === "title") {
+      state.time += dt;
+    }
+
+    GI.Renderer.render(ctx, W, H, state);
+    requestAnimationFrame(loop);
+  }
+
+  btnStart.addEventListener("click", () => {
+    GI.Audio.unlock();
+    GI.Audio.click();
+    if (mode === "title" || mode === "victory") {
+      score = 0;
+      loadLevel(0);
+    } else if (mode === "levelclear") {
+      loadLevel(levelIndex + 1);
+    } else if (mode === "gameover") {
+      loadLevel(levelIndex);
+    }
+    mode = "playing";
+    hideOverlay();
+  });
+
+  btnAudio.addEventListener("click", () => {
+    GI.Audio.unlock();
+    toggleMute();
+  });
+  btnRestart.addEventListener("click", restartLevel);
+  btnPause.addEventListener("click", togglePause);
+
+  GI.Input.init(canvas, {
+    onPause: togglePause,
+    onRestart: restartLevel,
+    onMute: toggleMute,
+  });
+
+  loadLevel(0);
+  requestAnimationFrame(loop);
+})();
