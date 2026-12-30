@@ -494,6 +494,9 @@ GI.Renderer = (function () {
     drawWake(ctx, state.wake);
     drawWalls(ctx, state.walls);
     drawBeacons(ctx, state.beacons, state.time);
+    if (GI.Splitters && state.splitters) {
+      GI.Splitters.draw(ctx, state.splitters, state.activeSplitter, state.time);
+    }
     drawEmitters(ctx, state.emitters, state.time);
     drawMines(ctx, state.mines, state.time);
     drawGalleon(ctx, state.player, state.time);

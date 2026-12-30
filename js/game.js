@@ -39,6 +39,8 @@ window.GI = window.GI || {};
     particles: [],
     wake: [],
     wakeTimer: 0,
+    splitters: GI.Splitters ? GI.Splitters.createDefaultSplitters() : [],
+    activeSplitter: 0,
   };
 
   function loadLevel(idx) {
@@ -64,6 +66,8 @@ window.GI = window.GI || {};
     state.particles = [];
     state.wake = [];
     state.wakeTimer = 0;
+    state.splitters = GI.Splitters ? GI.Splitters.createDefaultSplitters() : [];
+    state.activeSplitter = 0;
 
     levelSubtitle.textContent = def.name;
     levelHint.textContent = def.hint;
@@ -342,6 +346,22 @@ window.GI = window.GI || {};
       }
     }
 
+    // Keyboard control for active wave-splitter ([ / ] keys)
+    if (state.splitters && state.splitters.length > 0 && GI.Splitters) {
+      const sp = state.splitters[state.activeSplitter || 0];
+      const nudge =
+        (GI.Input.isDown("BracketRight") ? 1 : 0) -
+        (GI.Input.isDown("BracketLeft") ? 1 : 0);
+      if (nudge !== 0 && sp) {
+        sp.pos = Math.max(0, Math.min(1, sp.pos + nudge * 0.55 * dt));
+        GI.Splitters.checkSnap(sp, (_s, c) => {
+          GI.Audio.beaconComplete();
+          spawnParticles(c.x, c.y, "#3ce5a2", 16);
+          score += 50;
+        });
+      }
+    }
+
     // Beacons charging
     const fieldAmp = GI.Waves.sampleField(p.x, p.y, state.time, state.emitters, state.pulses);
     let allDone = true;
@@ -521,6 +541,43 @@ window.GI = window.GI || {};
   });
   btnRestart.addEventListener("click", restartLevel);
   btnPause.addEventListener("click", togglePause);
+
+  // Mouse dragging for wave-splitters along brass rigging tracks
+  let draggingSplitter = -1;
+  function getCanvasCoords(e) {
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: ((e.clientX - rect.left) / rect.width) * W,
+      y: ((e.clientY - rect.top) / rect.height) * H,
+    };
+  }
+  canvas.addEventListener("pointerdown", (e) => {
+    if (mode !== "playing" || !GI.Splitters) return;
+    const pt = getCanvasCoords(e);
+    for (let i = 0; i < state.splitters.length; i++) {
+      const c = GI.Splitters.getCoords(state.splitters[i]);
+      if (Math.hypot(pt.x - c.x, pt.y - c.y) < 26) {
+        draggingSplitter = i;
+        state.activeSplitter = i;
+        canvas.setPointerCapture(e.pointerId);
+        return;
+      }
+    }
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    if (draggingSplitter < 0 || !GI.Splitters) return;
+    const pt = getCanvasCoords(e);
+    const sp = state.splitters[draggingSplitter];
+    sp.pos = GI.Splitters.projectToTrack(sp, pt.x, pt.y);
+    GI.Splitters.checkSnap(sp, (_s, c) => {
+      GI.Audio.beaconComplete();
+      spawnParticles(c.x, c.y, "#3ce5a2", 16);
+      score += 50;
+    });
+  });
+  canvas.addEventListener("pointerup", () => {
+    draggingSplitter = -1;
+  });
 
   GI.Input.init(canvas, {
     onPause: togglePause,
