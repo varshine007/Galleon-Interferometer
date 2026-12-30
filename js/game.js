@@ -336,6 +336,23 @@ window.GI = window.GI || {};
 
     updateHUD(fieldAmp);
 
+    // Update explorer character animation state
+    const spd = Math.hypot(p.vx, p.vy);
+    const charging = state.beacons.some(
+      (b) => b.charge < 1 && Math.hypot(p.x - b.x, p.y - b.y) < b.r + p.r + 18
+    );
+    if (p.invuln > 0.3) {
+      p.animState = "startled";
+    } else if (allDone && state.beacons.length > 0) {
+      p.animState = "victory";
+    } else if (charging) {
+      p.animState = "interacting";
+    } else if (spd > 24) {
+      p.animState = "walking";
+    } else {
+      p.animState = "idle";
+    }
+
     if (allDone && state.beacons.length > 0) {
       score += 100 + Math.round(p.hull);
       GI.Audio.levelClear();

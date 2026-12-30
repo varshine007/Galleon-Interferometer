@@ -494,6 +494,11 @@ GI.Renderer = (function () {
     drawEmitters(ctx, state.emitters, state.time);
     drawMines(ctx, state.mines, state.time);
     drawGalleon(ctx, state.player, state.time);
+    if (GI.Explorer) {
+      const p = state.player;
+      const facing = Math.cos(p.angle) < -0.1 ? -1 : 1;
+      GI.Explorer.draw(ctx, p.x, p.y - 10, state.time, p.animState || "idle", 0.72, facing);
+    }
     drawParticles(ctx, state.particles);
     drawBubbles(ctx, width, height, state.time);
     drawVignette(ctx, width, height);
