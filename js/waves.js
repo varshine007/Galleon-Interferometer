@@ -31,6 +31,43 @@ GI.Waves = (function () {
     return amp;
   }
 
+  function analyzeChannel(x, y, t, emitters, pulses) {
+    const netAmp = sampleField(x, y, t, emitters, pulses);
+    let maxPossible = 0;
+    let phaseA = 0;
+    let phaseB = 0;
+
+    for (let i = 0; i < emitters.length; i++) {
+      const e = emitters[i];
+      const dist = Math.hypot(x - e.x, y - e.y);
+      const atten = 1 / (1 + dist * 0.0042);
+      maxPossible += Math.abs(e.amp * atten);
+      const ph = e.k * dist - e.omega * t + (e.phase || 0);
+      if (i === 0) phaseA = ph;
+      if (i === 1) phaseB = ph;
+    }
+
+    let phaseDiff = Math.abs((phaseA - phaseB) % (Math.PI * 2));
+    if (phaseDiff > Math.PI) phaseDiff = Math.PI * 2 - phaseDiff;
+
+    const absNet = Math.abs(netAmp);
+    const ratio = maxPossible > 0 ? Math.min(1, absNet / maxPossible) : 0;
+    let interferenceType = "balanced";
+    if (emitters.length >= 2) {
+      if (phaseDiff < 0.7 || ratio > 0.72) interferenceType = "constructive";
+      else if (Math.abs(phaseDiff - Math.PI) < 0.75 || ratio < 0.22) interferenceType = "destructive";
+    } else if (ratio > 0.65) {
+      interferenceType = "constructive";
+    }
+
+    return {
+      amplitude: netAmp,
+      phaseDiff,
+      interferenceType,
+      balance: Math.round(ratio * 100),
+    };
+  }
+
   function sampleGradient(x, y, t, emitters, pulses) {
     const eps = 6;
     const gx =
@@ -57,6 +94,7 @@ GI.Waves = (function () {
 
   return {
     sampleField,
+    analyzeChannel,
     sampleGradient,
     updatePulses,
     createPulse(x, y, phase) {

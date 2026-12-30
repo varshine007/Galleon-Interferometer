@@ -169,7 +169,14 @@ window.GI = window.GI || {};
     const done = state.beacons.filter((b) => b.charge >= 1).length;
     beaconReadout.textContent = `${done} / ${state.beacons.length}`;
     scoreReadout.textContent = score;
-    fieldReadout.textContent = `Field Amplitude: ${fieldAmp.toFixed(2)}`;
+    const analysis = GI.Waves.analyzeChannel(p.x, p.y, state.time, state.emitters, state.pulses);
+    const stateTag =
+      analysis.interferenceType === "constructive"
+        ? "Constructive"
+        : analysis.interferenceType === "destructive"
+        ? "Destructive"
+        : "Balanced";
+    fieldReadout.textContent = `Amp: ${fieldAmp.toFixed(2)} • ${stateTag} (${analysis.balance}%)`;
   }
 
   function togglePause() {
