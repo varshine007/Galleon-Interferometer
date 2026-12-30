@@ -47,20 +47,110 @@
       <canvas id="game-canvas" width="960" height="580"></canvas>
 
       <div id="overlay" class="overlay visible">
-        <div class="modal">
-          <div class="modal-badge">NAUTICAL WAVE PHYSICS</div>
-          <h2 id="overlay-title">Galleon Interferometer</h2>
-          <p id="overlay-text">
-            Sail through coherent ocean wave fields. Align constructive crests to charge Resonance Beacons,
-            and glide along calm destructive troughs to slip past Acoustic Mines.
-          </p>
-          <div class="controls-grid">
-            <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>Arrows</kbd> Sail &amp; Steer</div>
-            <div><kbd>Space</kbd> / Click Fire Phase Pulse</div>
-            <div><kbd>Q</kbd> / <kbd>E</kbd> Shift Phase (&phi;)</div>
-            <div><kbd>P</kbd> Pause &nbsp;&bull;&nbsp; <kbd>R</kbd> Restart &nbsp;&bull;&nbsp; <kbd>M</kbd> Mute</div>
+        <div class="menu-shell">
+          <!-- Animated steampunk corner gears -->
+          <div class="gear gear-tl" aria-hidden="true">⚙</div>
+          <div class="gear gear-br" aria-hidden="true">⚙</div>
+          <div class="menu-bubbles" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span><span></span>
           </div>
-          <button id="btn-start" class="primary-btn">Set Sail</button>
+
+          <!-- MAIN MENU VIEW -->
+          <div id="view-main" class="menu-view active">
+            <div class="modal-badge">SUBMERGED OBSERVATORY &bull; WAVE PHYSICS</div>
+            <h2 class="menu-title">Galleon Interferometer</h2>
+            <p class="menu-tagline">Chart the glowing cyan currents. Align the brass phase-emitters. Reclaim the sunken fleet.</p>
+            <div class="menu-buttons">
+              <button id="btn-play" class="menu-btn primary"><span>⚓</span> Play</button>
+              <button id="btn-continue" class="menu-btn" disabled><span>▶</span> Continue</button>
+              <button id="btn-levels" class="menu-btn"><span>⌖</span> Level Selection</button>
+              <button id="btn-story" class="menu-btn"><span>📜</span> Story</button>
+              <button id="btn-howto" class="menu-btn"><span>?</span> How to Play</button>
+              <button id="btn-settings" class="menu-btn"><span>⚙</span> Settings</button>
+              <button id="btn-credits" class="menu-btn"><span>✦</span> Credits</button>
+            </div>
+          </div>
+
+          <!-- SUB-PANEL: LEVEL SELECTION -->
+          <div id="view-levels" class="menu-view">
+            <div class="modal-badge">CHART ROOM</div>
+            <h3>Level Selection</h3>
+            <div id="level-grid" class="level-grid"></div>
+            <button class="menu-btn back-btn" data-back="view-main">← Back to Menu</button>
+          </div>
+
+          <!-- SUB-PANEL: STORY -->
+          <div id="view-story" class="menu-view">
+            <div class="modal-badge">SHIP'S LOG &bull; 1894</div>
+            <h3>Story Introduction</h3>
+            <p class="panel-copy">
+              Beneath the abyssal trench lies the <strong>HMS Interferometer</strong>, a brass-hulled observatory galleon
+              designed to harness coherent ocean waves. Centuries after its descent, its ancient lighthouse emitters still
+              pulse across the ruins, casting glowing cyan interference channels through the dark.
+            </p>
+            <p class="panel-copy">
+              As the last Navigator, you must steer the galleon through sunken decks and coral reefs, align your bow's
+              resonant phase (<strong>&phi;</strong>), and reawaken all five harbors of the Grand Interferometer.
+            </p>
+            <button class="menu-btn back-btn" data-back="view-main">← Back to Menu</button>
+          </div>
+
+          <!-- SUB-PANEL: HOW TO PLAY -->
+          <div id="view-howto" class="menu-view">
+            <div class="modal-badge">NAVIGATOR'S MANUAL</div>
+            <h3>How to Play</h3>
+            <div class="controls-grid">
+              <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>Arrows</kbd> Sail &amp; Steer</div>
+              <div><kbd>Space</kbd> / Click Fire Phase Pulse</div>
+              <div><kbd>Q</kbd> / <kbd>E</kbd> Shift Bow Phase (&phi;)</div>
+              <div><kbd>P</kbd> Pause &nbsp;&bull;&nbsp; <kbd>R</kbd> Restart &nbsp;&bull;&nbsp; <kbd>M</kbd> Mute</div>
+            </div>
+            <p class="panel-copy compact">
+              Enter golden <strong>Resonance Beacons</strong> to charge them. Glowing cyan wave crests boost charging speed;
+              shielded beacons require matching their target angle with <kbd>Q</kbd>/<kbd>E</kbd>. Avoid red Acoustic Mines.
+            </p>
+            <button class="menu-btn back-btn" data-back="view-main">← Back to Menu</button>
+          </div>
+
+          <!-- SUB-PANEL: SETTINGS -->
+          <div id="view-settings" class="menu-view">
+            <div class="modal-badge">BRASS CONSOLE</div>
+            <h3>Settings</h3>
+            <div class="settings-list">
+              <div class="setting-row">
+                <span>Ocean &amp; Sonar Audio</span>
+                <button id="setting-audio" class="toggle-btn">ON</button>
+              </div>
+              <div class="setting-row">
+                <span>Reset Saved Progress</span>
+                <button id="setting-reset" class="toggle-btn danger">Reset</button>
+              </div>
+            </div>
+            <button class="menu-btn back-btn" data-back="view-main">← Back to Menu</button>
+          </div>
+
+          <!-- SUB-PANEL: CREDITS -->
+          <div id="view-credits" class="menu-view">
+            <div class="modal-badge">MANIFEST</div>
+            <h3>Credits</h3>
+            <p class="panel-copy">
+              <strong>Galleon Interferometer</strong><br />
+              Built with HTML5 Canvas, CSS3 &amp; Vanilla JavaScript<br />
+              Procedural Web Audio Synthesizer &bull; Real-Time 2D Wave Superposition
+            </p>
+            <button class="menu-btn back-btn" data-back="view-main">← Back to Menu</button>
+          </div>
+
+          <!-- STATUS VIEW (PAUSE / LEVEL CLEAR / GAME OVER / VICTORY) -->
+          <div id="view-status" class="menu-view">
+            <div class="modal-badge">VOYAGE STATUS</div>
+            <h2 id="overlay-title">Paused</h2>
+            <p id="overlay-text" class="panel-copy">Take a moment to chart your course.</p>
+            <div class="status-actions">
+              <button id="btn-start" class="menu-btn primary">Resume</button>
+              <button id="btn-to-menu" class="menu-btn">Main Menu</button>
+            </div>
+          </div>
         </div>
       </div>
     </main>

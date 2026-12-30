@@ -70,15 +70,67 @@ window.GI = window.GI || {};
     updateHUD(0);
   }
 
+  function showView(viewId) {
+    document.querySelectorAll(".menu-view").forEach((v) => v.classList.remove("active"));
+    const el = document.getElementById(viewId);
+    if (el) el.classList.add("active");
+    overlay.classList.add("visible");
+  }
+
   function showOverlay(title, text, btnLabel) {
     overlayTitle.textContent = title;
     overlayText.textContent = text;
     btnStart.textContent = btnLabel;
-    overlay.classList.add("visible");
+    showView("view-status");
   }
 
   function hideOverlay() {
     overlay.classList.remove("visible");
+  }
+
+  const SAVE_KEY = "gi_unlocked_level";
+  function getUnlocked() {
+    try {
+      return Math.max(0, Math.min(GI.Levels.length - 1, parseInt(localStorage.getItem(SAVE_KEY) || "0", 10) || 0));
+    } catch (_) {
+      return 0;
+    }
+  }
+  function saveUnlocked(idx) {
+    try {
+      if (idx > getUnlocked()) {
+        localStorage.setItem(SAVE_KEY, String(Math.min(GI.Levels.length - 1, idx)));
+      }
+    } catch (_) {}
+  }
+
+  function refreshMenuState() {
+    const unlocked = getUnlocked();
+    const btnContinue = document.getElementById("btn-continue");
+    if (btnContinue) btnContinue.disabled = unlocked <= 0;
+
+    const settingAudio = document.getElementById("setting-audio");
+    if (settingAudio) settingAudio.textContent = GI.Audio.isMuted() ? "OFF" : "ON";
+
+    const grid = document.getElementById("level-grid");
+    if (grid) {
+      grid.innerHTML = "";
+      GI.Levels.forEach((lvl, i) => {
+        const card = document.createElement("button");
+        card.className = "level-card";
+        card.disabled = i > unlocked;
+        card.innerHTML = `<span class="lvl-num">${i + 1}</span><span class="lvl-state">${i > unlocked ? "LOCKED" : i < unlocked ? "CLEARED" : "PLAY"}</span>`;
+        card.addEventListener("click", () => {
+          GI.Audio.unlock();
+          GI.Audio.click();
+          score = 0;
+          loadLevel(i);
+          mode = "playing";
+          hideOverlay();
+        });
+        grid.appendChild(card);
+      });
+    }
   }
 
   function spawnParticles(x, y, color, count) {
@@ -287,6 +339,7 @@ window.GI = window.GI || {};
     if (allDone && state.beacons.length > 0) {
       score += 100 + Math.round(p.hull);
       GI.Audio.levelClear();
+      saveUnlocked(levelIndex + 1);
       if (levelIndex + 1 < GI.Levels.length) {
         mode = "levelclear";
         showOverlay("Harbor Cleared!", `All Resonance Beacons aligned! Total Score: ${score}`, "Next Level");
@@ -311,6 +364,86 @@ window.GI = window.GI || {};
     GI.Renderer.render(ctx, W, H, state);
     requestAnimationFrame(loop);
   }
+
+  function openMainMenu() {
+    mode = "title";
+    refreshMenuState();
+    showView("view-main");
+  }
+
+  document.getElementById("btn-play").addEventListener("click", () => {
+    GI.Audio.unlock();
+    GI.Audio.click();
+    score = 0;
+    loadLevel(0);
+    mode = "playing";
+    hideOverlay();
+  });
+
+  document.getElementById("btn-continue").addEventListener("click", () => {
+    GI.Audio.unlock();
+    GI.Audio.click();
+    score = 0;
+    loadLevel(getUnlocked());
+    mode = "playing";
+    hideOverlay();
+  });
+
+  document.getElementById("btn-levels").addEventListener("click", () => {
+    GI.Audio.unlock();
+    GI.Audio.click();
+    refreshMenuState();
+    showView("view-levels");
+  });
+
+  document.getElementById("btn-story").addEventListener("click", () => {
+    GI.Audio.unlock();
+    GI.Audio.click();
+    showView("view-story");
+  });
+
+  document.getElementById("btn-howto").addEventListener("click", () => {
+    GI.Audio.unlock();
+    GI.Audio.click();
+    showView("view-howto");
+  });
+
+  document.getElementById("btn-settings").addEventListener("click", () => {
+    GI.Audio.unlock();
+    GI.Audio.click();
+    refreshMenuState();
+    showView("view-settings");
+  });
+
+  document.getElementById("btn-credits").addEventListener("click", () => {
+    GI.Audio.unlock();
+    GI.Audio.click();
+    showView("view-credits");
+  });
+
+  document.querySelectorAll(".back-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      GI.Audio.click();
+      openMainMenu();
+    });
+  });
+
+  document.getElementById("setting-audio").addEventListener("click", () => {
+    GI.Audio.unlock();
+    toggleMute();
+    refreshMenuState();
+  });
+
+  document.getElementById("setting-reset").addEventListener("click", () => {
+    try { localStorage.removeItem(SAVE_KEY); } catch (_) {}
+    GI.Audio.click();
+    refreshMenuState();
+  });
+
+  document.getElementById("btn-to-menu").addEventListener("click", () => {
+    GI.Audio.click();
+    openMainMenu();
+  });
 
   btnStart.addEventListener("click", () => {
     GI.Audio.unlock();
@@ -341,5 +474,6 @@ window.GI = window.GI || {};
   });
 
   loadLevel(0);
+  refreshMenuState();
   requestAnimationFrame(loop);
 })();
