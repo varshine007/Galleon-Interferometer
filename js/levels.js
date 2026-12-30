@@ -116,8 +116,8 @@ GI.Levels = [
     ],
   },
   {
-    name: "Level 5 — Grand Interferometer",
-    hint: "Three synchronized emitters! Charge all four beacons to master the lagoon.",
+    name: "Level 5 — Grand Treasure Chamber",
+    hint: "Final restoration! Align all 3 wave-splitters, 3 mirrors, and 4 beacons across the three glowing channels.",
     player: { x: 480, y: 500, angle: -Math.PI / 2 },
     emitters: [
       { x: 480, y: 290, amp: 0.9, k: 0.082, omega: 3.3, phase: 0 },
@@ -127,13 +127,23 @@ GI.Levels = [
     beacons: [
       { x: 120, y: 100, r: 24, charge: 0, targetPhase: null },
       { x: 840, y: 100, r: 24, charge: 0, targetPhase: null },
-      { x: 120, y: 470, r: 24, charge: 0, targetPhase: Math.PI / 2 },
-      { x: 840, y: 470, r: 24, charge: 0, targetPhase: Math.PI },
+      { x: 120, y: 470, r: 24, charge: 0, targetPhase: null },
+      { x: 840, y: 470, r: 24, charge: 0, targetPhase: null },
+    ],
+    splitters: [
+      { id: "S1", x1: 280, y1: 104, x2: 680, y2: 104, pos: 0.2, target: 0.5, snapped: false },
+      { id: "S2", x1: 310, y1: 290, x2: 650, y2: 290, pos: 0.82, target: 0.5, snapped: false },
+      { id: "S3", x1: 280, y1: 476, x2: 680, y2: 476, pos: 0.22, target: 0.5, snapped: false },
+    ],
+    mirrors: [
+      { id: "M1", x: 340, y: 185, switchX: 295, switchY: 225, targetAngle: 0, displayAngle: 0, inDir: { x: 1, y: 0 } },
+      { id: "M2", x: 620, y: 185, switchX: 665, switchY: 225, targetAngle: 0, displayAngle: 0, inDir: { x: -1, y: 0 } },
+      { id: "M3", x: 480, y: 405, switchX: 430, switchY: 435, targetAngle: 0, displayAngle: 0, inDir: { x: 0, y: -1 } },
     ],
     mines: [
       { x: 310, y: 290, r: 15, baseY: 290, ampY: 110, speed: 1.8 },
       { x: 650, y: 290, r: 15, baseY: 290, ampY: 110, speed: 1.8 },
-      { x: 480, y: 130, r: 15, baseY: 130, ampY: 50, speed: 2.2 },
+      { x: 480, y: 130, r: 15, baseY: 130, ampY: 45, speed: 2.1 },
     ],
     walls: [
       { x: 330, y: 270, w: 30, h: 120 },
