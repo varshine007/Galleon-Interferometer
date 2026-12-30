@@ -67,9 +67,17 @@ window.GI = window.GI || {};
     state.particles = [];
     state.wake = [];
     state.wakeTimer = 0;
-    state.splitters = GI.Splitters ? GI.Splitters.createDefaultSplitters() : [];
+    state.splitters = def.splitters
+      ? def.splitters.map((s) => ({ ...s }))
+      : GI.Splitters
+      ? GI.Splitters.createDefaultSplitters()
+      : [];
     state.activeSplitter = 0;
-    state.mirrors = GI.Mirrors ? GI.Mirrors.createDefaultMirrors() : [];
+    state.mirrors = def.mirrors
+      ? def.mirrors.map((m) => ({ ...m, inDir: { ...m.inDir } }))
+      : GI.Mirrors
+      ? GI.Mirrors.createDefaultMirrors()
+      : [];
 
     levelSubtitle.textContent = def.name;
     levelHint.textContent = def.hint;

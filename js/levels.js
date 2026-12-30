@@ -2,19 +2,25 @@ window.GI = window.GI || {};
 
 GI.Levels = [
   {
-    name: "Level 1 — Calm Harbor",
-    hint: "Sail into the golden Resonance Beacon. Pulse with Space to charge it faster!",
-    player: { x: 140, y: 290, angle: 0 },
+    name: "Level 1 — Tutorial Decks",
+    hint: "Use WASD/Arrows to walk between the two decks, drag the splitter onto the notch, and rotate the mirror!",
+    player: { x: 140, y: 230, angle: 0 },
     emitters: [
       { x: 480, y: 290, amp: 1.0, k: 0.068, omega: 2.6, phase: 0 },
     ],
     beacons: [
       { x: 770, y: 290, r: 28, charge: 0, targetPhase: null },
     ],
+    splitters: [
+      { id: "S1", x1: 280, y1: 112, x2: 680, y2: 112, pos: 0.25, target: 0.5, snapped: false },
+    ],
+    mirrors: [
+      { id: "M1", x: 560, y: 290, switchX: 500, switchY: 350, targetAngle: 0, displayAngle: 0, inDir: { x: 1, y: 0 } },
+    ],
     mines: [],
     walls: [
-      { x: 350, y: 80, w: 46, h: 120 },
-      { x: 350, y: 380, w: 46, h: 120 },
+      { x: 260, y: 290, w: 180, h: 16 },
+      { x: 590, y: 290, w: 120, h: 16 },
     ],
   },
   {
