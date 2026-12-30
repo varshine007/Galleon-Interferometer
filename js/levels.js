@@ -24,8 +24,8 @@ GI.Levels = [
     ],
   },
   {
-    name: "Level 2 — Twin Lighthouses",
-    hint: "Two coherent lighthouses create an interference pattern. Dodge the Acoustic Mines!",
+    name: "Level 2 — Twin Channels",
+    hint: "Balance both cyan channels across the three decks: align 2 splitters, rotate 2 mirrors, and charge 2 beacons!",
     player: { x: 120, y: 290, angle: 0 },
     emitters: [
       { x: 420, y: 150, amp: 0.9, k: 0.075, omega: 2.9, phase: 0 },
@@ -35,13 +35,20 @@ GI.Levels = [
       { x: 790, y: 190, r: 26, charge: 0, targetPhase: null },
       { x: 790, y: 390, r: 26, charge: 0, targetPhase: null },
     ],
+    splitters: [
+      { id: "S1", x1: 260, y1: 112, x2: 680, y2: 112, pos: 0.22, target: 0.5, snapped: false },
+      { id: "S2", x1: 260, y1: 468, x2: 680, y2: 468, pos: 0.78, target: 0.5, snapped: false },
+    ],
+    mirrors: [
+      { id: "M1", x: 540, y: 190, switchX: 485, switchY: 235, targetAngle: 0, displayAngle: 0, inDir: { x: 1, y: 0 } },
+      { id: "M2", x: 540, y: 390, switchX: 485, switchY: 345, targetAngle: 0, displayAngle: 0, inDir: { x: 1, y: 0 } },
+    ],
     mines: [
-      { x: 520, y: 290, r: 16, baseY: 290, ampY: 0, speed: 0 },
-      { x: 640, y: 170, r: 15, baseY: 170, ampY: 45, speed: 1.4 },
-      { x: 640, y: 410, r: 15, baseY: 410, ampY: 45, speed: 1.4 },
+      { x: 640, y: 290, r: 15, baseY: 290, ampY: 45, speed: 1.4 },
     ],
     walls: [
-      { x: 260, y: 220, w: 38, h: 140 },
+      { x: 240, y: 215, w: 180, h: 14 },
+      { x: 240, y: 355, w: 180, h: 14 },
     ],
   },
   {
