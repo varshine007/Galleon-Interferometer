@@ -41,6 +41,7 @@ window.GI = window.GI || {};
     wakeTimer: 0,
     splitters: GI.Splitters ? GI.Splitters.createDefaultSplitters() : [],
     activeSplitter: 0,
+    mirrors: GI.Mirrors ? GI.Mirrors.createDefaultMirrors() : [],
   };
 
   function loadLevel(idx) {
@@ -68,6 +69,7 @@ window.GI = window.GI || {};
     state.wakeTimer = 0;
     state.splitters = GI.Splitters ? GI.Splitters.createDefaultSplitters() : [];
     state.activeSplitter = 0;
+    state.mirrors = GI.Mirrors ? GI.Mirrors.createDefaultMirrors() : [];
 
     levelSubtitle.textContent = def.name;
     levelHint.textContent = def.hint;
@@ -241,11 +243,22 @@ window.GI = window.GI || {};
     if (p.invuln > 0) p.invuln -= dt;
     if (p.interactTimer > 0) p.interactTimer -= dt;
 
-    // E-key direct interaction with nearby beacons or emitters
+    if (GI.Mirrors && state.mirrors) {
+      GI.Mirrors.update(state.mirrors, dt);
+    }
+
+    // E-key direct interaction with nearby beacons or mirrors/switches
     if (GI.Input.consumeInteract()) {
       GI.Audio.unlock();
       p.interactTimer = 0.45;
       let interacted = false;
+      const nearMirror = GI.Mirrors && GI.Mirrors.findNearby(state.mirrors, p.x, p.y, 70);
+      if (nearMirror) {
+        GI.Mirrors.rotate(nearMirror);
+        GI.Audio.click();
+        spawnParticles(nearMirror.x, nearMirror.y, "#38e4ff", 10);
+        interacted = true;
+      }
       for (const b of state.beacons) {
         if (b.charge < 1 && Math.hypot(p.x - b.x, p.y - b.y) < b.r + p.r + 36) {
           b.charge = Math.min(1, b.charge + 0.35);
@@ -264,9 +277,14 @@ window.GI = window.GI || {};
       }
     }
 
-    // Phase pulse firing (Space / Click)
+    // Phase pulse firing / mirror rotation (Space / Click)
     if (GI.Input.consumePulse()) {
       GI.Audio.unlock();
+      const nearMirror = GI.Mirrors && GI.Mirrors.findNearby(state.mirrors, p.x, p.y, 70);
+      if (nearMirror) {
+        GI.Mirrors.rotate(nearMirror);
+        spawnParticles(nearMirror.x, nearMirror.y, "#38e4ff", 10);
+      }
       GI.Audio.pulse(p.phase);
       p.interactTimer = 0.3;
       const bx = p.x + Math.cos(p.angle) * 18;
@@ -552,8 +570,19 @@ window.GI = window.GI || {};
     };
   }
   canvas.addEventListener("pointerdown", (e) => {
-    if (mode !== "playing" || !GI.Splitters) return;
+    if (mode !== "playing") return;
     const pt = getCanvasCoords(e);
+    if (GI.Mirrors && state.mirrors) {
+      const m = GI.Mirrors.findHit(state.mirrors, pt.x, pt.y);
+      if (m) {
+        GI.Audio.unlock();
+        GI.Mirrors.rotate(m);
+        GI.Audio.click();
+        spawnParticles(m.x, m.y, "#38e4ff", 10);
+        return;
+      }
+    }
+    if (!GI.Splitters) return;
     for (let i = 0; i < state.splitters.length; i++) {
       const c = GI.Splitters.getCoords(state.splitters[i]);
       if (Math.hypot(pt.x - c.x, pt.y - c.y) < 26) {

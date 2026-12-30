@@ -497,6 +497,9 @@ GI.Renderer = (function () {
     if (GI.Splitters && state.splitters) {
       GI.Splitters.draw(ctx, state.splitters, state.activeSplitter, state.time);
     }
+    if (GI.Mirrors && state.mirrors) {
+      GI.Mirrors.draw(ctx, state.mirrors, state.time);
+    }
     drawEmitters(ctx, state.emitters, state.time);
     drawMines(ctx, state.mines, state.time);
     drawGalleon(ctx, state.player, state.time);
