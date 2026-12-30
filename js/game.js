@@ -540,10 +540,72 @@ window.GI = window.GI || {};
     showView("view-levels");
   });
 
+  const storyScenes = [
+    {
+      badge: "SCENE 1 OF 4 • 1894",
+      title: "The Descent",
+      body: "Beneath the abyssal trench lies the HMS Interferometer, a brass-hulled observatory galleon built to harness coherent ocean waves. Centuries ago, a rogue maelstrom carried it into the deep.",
+    },
+    {
+      badge: "SCENE 2 OF 4 • THE RUINS",
+      title: "Dormant Wave Channels",
+      body: "Ancient lighthouse emitters still pulse through sunken arches and coral reefs, casting glowing cyan interference channels waiting to be balanced once more.",
+    },
+    {
+      badge: "SCENE 3 OF 4 • THE EXPLORER",
+      title: "The Last Navigator",
+      body: "Clad in a riveted brass diving helmet and teal suit, the underwater explorer boards the weathered decks to operate brass rigging splitters and mechanical mirror switches.",
+    },
+    {
+      badge: "SCENE 4 OF 4 • RESTORATION",
+      title: "Reclaim the Treasure Chamber",
+      body: "Balance each channel, outmaneuver the moving cannon ballast, align the mirrors to 45°/135°, and awaken all five chambers to restore the galleon's heart.",
+    },
+  ];
+  let storyIdx = 0;
+
+  function renderStoryScene() {
+    const sc = storyScenes[storyIdx];
+    const b = document.getElementById("story-badge");
+    const t = document.getElementById("story-title");
+    const body = document.getElementById("story-body");
+    if (b) b.textContent = sc.badge;
+    if (t) t.textContent = sc.title;
+    if (body) body.textContent = sc.body;
+    const prev = document.getElementById("btn-story-prev");
+    const next = document.getElementById("btn-story-next");
+    if (prev) prev.disabled = storyIdx === 0;
+    if (next) next.textContent = storyIdx === storyScenes.length - 1 ? "Set Sail →" : "Next Scene →";
+  }
+
   document.getElementById("btn-story").addEventListener("click", () => {
     GI.Audio.unlock();
     GI.Audio.click();
+    storyIdx = 0;
+    renderStoryScene();
     showView("view-story");
+  });
+
+  document.getElementById("btn-story-prev").addEventListener("click", () => {
+    if (storyIdx > 0) {
+      storyIdx--;
+      GI.Audio.click();
+      renderStoryScene();
+    }
+  });
+
+  document.getElementById("btn-story-next").addEventListener("click", () => {
+    GI.Audio.unlock();
+    GI.Audio.click();
+    if (storyIdx < storyScenes.length - 1) {
+      storyIdx++;
+      renderStoryScene();
+    } else {
+      score = 0;
+      loadLevel(0);
+      mode = "playing";
+      hideOverlay();
+    }
   });
 
   document.getElementById("btn-howto").addEventListener("click", () => {
