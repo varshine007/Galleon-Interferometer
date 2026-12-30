@@ -436,7 +436,14 @@ window.GI = window.GI || {};
       p.animState = "idle";
     }
 
-    if (allDone && state.beacons.length > 0) {
+    // Evaluate interactive puzzle state & exit hatch
+    if (GI.Puzzle) {
+      const pz = GI.Puzzle.evaluate(state);
+      state.hatchUnlocked = pz.hatchUnlocked;
+      levelHint.textContent = `[${pz.progress}%] ${pz.hint}`;
+    }
+
+    if (allDone && state.beacons.length > 0 && state.hatchUnlocked) {
       score += 100 + Math.round(p.hull);
       GI.Audio.levelClear();
       saveUnlocked(levelIndex + 1);

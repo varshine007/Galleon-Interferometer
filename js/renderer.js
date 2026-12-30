@@ -500,6 +500,9 @@ GI.Renderer = (function () {
     if (GI.Mirrors && state.mirrors) {
       GI.Mirrors.draw(ctx, state.mirrors, state.time);
     }
+    if (GI.Puzzle) {
+      GI.Puzzle.drawHatch(ctx, width - 38, height * 0.5, !!state.hatchUnlocked, state.time);
+    }
     drawEmitters(ctx, state.emitters, state.time);
     drawMines(ctx, state.mines, state.time);
     drawGalleon(ctx, state.player, state.time);
