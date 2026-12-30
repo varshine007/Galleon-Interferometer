@@ -357,9 +357,12 @@ window.GI = window.GI || {};
       }
     }
 
-    // Moving mines & collisions
+    // Moving cannon ballast & collisions
+    if (GI.Ballast) {
+      GI.Ballast.update(state.mines, state.time);
+    }
     for (const m of state.mines) {
-      if (m.ampY) {
+      if (!GI.Ballast && m.ampY) {
         m.y = m.baseY + Math.sin(state.time * m.speed) * m.ampY;
       }
       const hit = GI.Collision.circleVsCircle(p, m);
