@@ -52,24 +52,33 @@ GI.Levels = [
     ],
   },
   {
-    name: "Level 3 — Phase Alignment",
-    hint: "Use Q / E to tune your bow Phase (φ) to match the shielded beacon's target angle.",
-    player: { x: 130, y: 460, angle: -0.4 },
+    name: "Level 3 — Cannon Corridor",
+    hint: "Time the predictable moving cannon ballast along the corridor, then align the splitters and mirrors!",
+    player: { x: 110, y: 290, angle: 0 },
     emitters: [
       { x: 290, y: 140, amp: 0.95, k: 0.07, omega: 3.1, phase: Math.PI / 2 },
       { x: 680, y: 440, amp: 0.95, k: 0.07, omega: 3.1, phase: 0 },
     ],
     beacons: [
-      { x: 780, y: 140, r: 28, charge: 0, targetPhase: Math.PI / 2 },
-      { x: 480, y: 300, r: 26, charge: 0, targetPhase: 0 },
+      { x: 800, y: 140, r: 26, charge: 0, targetPhase: null },
+      { x: 800, y: 440, r: 26, charge: 0, targetPhase: null },
+    ],
+    splitters: [
+      { id: "S1", x1: 240, y1: 110, x2: 640, y2: 110, pos: 0.2, target: 0.5, snapped: false },
+      { id: "S2", x1: 240, y1: 470, x2: 640, y2: 470, pos: 0.8, target: 0.5, snapped: false },
+    ],
+    mirrors: [
+      { id: "M1", x: 520, y: 165, switchX: 470, switchY: 205, targetAngle: 0, displayAngle: 0, inDir: { x: 1, y: 0 } },
+      { id: "M2", x: 520, y: 415, switchX: 470, switchY: 375, targetAngle: 0, displayAngle: 0, inDir: { x: 1, y: 0 } },
     ],
     mines: [
-      { x: 380, y: 250, r: 15, baseY: 250, ampY: 60, speed: 1.6 },
-      { x: 590, y: 210, r: 15, baseY: 210, ampY: 70, speed: 1.3 },
+      { x: 340, y: 290, r: 16, baseY: 290, ampY: 52, speed: 1.5 },
+      { x: 480, y: 290, r: 16, baseY: 290, ampY: 52, speed: 1.5 },
+      { x: 620, y: 290, r: 16, baseY: 290, ampY: 52, speed: 1.5 },
     ],
     walls: [
-      { x: 240, y: 310, w: 150, h: 36 },
-      { x: 560, y: 370, w: 160, h: 34 },
+      { x: 220, y: 220, w: 500, h: 14 },
+      { x: 220, y: 346, w: 500, h: 14 },
     ],
   },
   {
