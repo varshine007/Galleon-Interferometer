@@ -486,6 +486,9 @@ GI.Renderer = (function () {
   function render(ctx, width, height, state) {
     drawCinematicBackground(ctx, width, height, state.time);
     drawRuins(ctx, state.time);
+    if (GI.Interiors) {
+      GI.Interiors.draw(ctx, width, height, state.time);
+    }
     renderWaveField(ctx, width, height, state.time, state.emitters, state.pulses);
     drawCorals(ctx, state.time);
     drawWake(ctx, state.wake);
