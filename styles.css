@@ -113,6 +113,13 @@ html, body {
   transition: width 0.15s ease;
 }
 
+.bar-fill.progress {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #1ea7d8, var(--accent), var(--ok));
+  transition: width 0.2s ease;
+}
+
 .hud-actions {
   display: flex;
   gap: 6px;

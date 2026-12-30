@@ -17,6 +17,10 @@ window.GI = window.GI || {};
   const levelSubtitle = document.getElementById("level-subtitle");
   const levelHint = document.getElementById("level-hint");
   const hullBar = document.getElementById("hull-bar");
+  const timerReadout = document.getElementById("timer-readout");
+  const splitterReadout = document.getElementById("splitter-readout");
+  const mirrorReadout = document.getElementById("mirror-readout");
+  const progressBar = document.getElementById("progress-bar");
   const phaseReadout = document.getElementById("phase-readout");
   const beaconReadout = document.getElementById("beacon-readout");
   const scoreReadout = document.getElementById("score-readout");
@@ -172,12 +176,34 @@ window.GI = window.GI || {};
 
   function updateHUD(fieldAmp) {
     hullBar.style.width = Math.max(0, state.player.hull) + "%";
+    const remaining = Math.max(0, 180 - Math.floor(state.time));
+    const mm = String(Math.floor(remaining / 60)).padStart(2, "0");
+    const ss = String(remaining % 60).padStart(2, "0");
+    if (timerReadout) timerReadout.textContent = `${mm}:${ss}`;
+
     const deg = Math.round(((state.player.phase * 180) / Math.PI + 360) % 360);
     phaseReadout.textContent = deg + "°";
+
+    if (splitterReadout && state.splitters) {
+      const snapped = state.splitters.filter((s) => s.snapped).length;
+      splitterReadout.textContent = `${snapped}/${state.splitters.length}`;
+    }
+
+    if (mirrorReadout && state.mirrors) {
+      const angles = state.mirrors.map(
+        (m) => `${Math.round(((m.targetAngle * 180) / Math.PI) % 360 + 360) % 360}°`
+      );
+      mirrorReadout.textContent = angles.join(" ");
+    }
+
+    if (progressBar && GI.Puzzle) {
+      progressBar.style.width = GI.Puzzle.evaluate(state).progress + "%";
+    }
+
     const done = state.beacons.filter((b) => b.charge >= 1).length;
-    beaconReadout.textContent = `${done} / ${state.beacons.length}`;
+    beaconReadout.textContent = `${done}/${state.beacons.length}`;
     scoreReadout.textContent = score;
-    const analysis = GI.Waves.analyzeChannel(p.x, p.y, state.time, state.emitters, state.pulses);
+    const analysis = GI.Waves.analyzeChannel(state.player.x, state.player.y, state.time, state.emitters, state.pulses);
     const stateTag =
       analysis.interferenceType === "constructive"
         ? "Constructive"
