@@ -197,26 +197,37 @@ window.GI = window.GI || {};
     if (GI.Input.isDown("KeyQ")) p.phase -= 2.2 * dt;
     if (GI.Input.isDown("KeyE")) p.phase += 2.2 * dt;
 
-    // Steering & thrust
-    const turnInput =
+    // Responsive WASD / Arrow movement: horizontal walking & vertical/staircase climbing
+    const moveX =
       (GI.Input.isDown("KeyD") || GI.Input.isDown("ArrowRight") ? 1 : 0) -
       (GI.Input.isDown("KeyA") || GI.Input.isDown("ArrowLeft") ? 1 : 0);
-    const thrustInput =
-      (GI.Input.isDown("KeyW") || GI.Input.isDown("ArrowUp") ? 1 : 0) -
-      (GI.Input.isDown("KeyS") || GI.Input.isDown("ArrowDown") ? 0.65 : 0);
+    const moveY =
+      (GI.Input.isDown("KeyS") || GI.Input.isDown("ArrowDown") ? 1 : 0) -
+      (GI.Input.isDown("KeyW") || GI.Input.isDown("ArrowUp") ? 1 : 0);
 
-    p.angle += turnInput * 2.9 * dt;
-    const thrust = 260 * thrustInput;
-    p.vx += Math.cos(p.angle) * thrust * dt;
-    p.vy += Math.sin(p.angle) * thrust * dt;
+    const onLadderOrStair =
+      (p.x > 195 && p.x < 235 && p.y >= 145 && p.y <= 375) ||
+      (p.x > 725 && p.x < 765 && p.y >= 360 && p.y <= 560) ||
+      (p.x > 60 && p.x < 155 && p.y >= 145 && p.y <= 375) ||
+      (p.x > 805 && p.x < 905 && p.y >= 360 && p.y <= 560);
+
+    const moveAccel = onLadderOrStair ? 680 : 620;
+    if (moveX !== 0 || moveY !== 0) {
+      const mag = Math.hypot(moveX, moveY) || 1;
+      const nx = moveX / mag;
+      const ny = moveY / mag;
+      p.vx += nx * moveAccel * dt;
+      p.vy += ny * moveAccel * dt;
+      p.angle = Math.atan2(ny, nx);
+    }
 
     // Subtle wave field buoyancy force
     const grad = GI.Waves.sampleGradient(p.x, p.y, state.time, state.emitters, state.pulses);
-    p.vx += grad.x * 280 * dt;
-    p.vy += grad.y * 280 * dt;
+    p.vx += grad.x * 260 * dt;
+    p.vy += grad.y * 260 * dt;
 
     // Water drag
-    const drag = Math.exp(-2.6 * dt);
+    const drag = Math.exp(-3.4 * dt);
     p.vx *= drag;
     p.vy *= drag;
 
@@ -224,11 +235,36 @@ window.GI = window.GI || {};
     p.y += p.vy * dt;
 
     if (p.invuln > 0) p.invuln -= dt;
+    if (p.interactTimer > 0) p.interactTimer -= dt;
 
-    // Phase pulse firing
+    // E-key direct interaction with nearby beacons or emitters
+    if (GI.Input.consumeInteract()) {
+      GI.Audio.unlock();
+      p.interactTimer = 0.45;
+      let interacted = false;
+      for (const b of state.beacons) {
+        if (b.charge < 1 && Math.hypot(p.x - b.x, p.y - b.y) < b.r + p.r + 36) {
+          b.charge = Math.min(1, b.charge + 0.35);
+          GI.Audio.beaconChime(b.charge);
+          spawnParticles(b.x, b.y, "#38e4ff", 10);
+          interacted = true;
+          if (b.charge >= 1) {
+            score += 250;
+            GI.Audio.beaconComplete();
+            spawnParticles(b.x, b.y, "#3ce5a2", 22);
+          }
+        }
+      }
+      if (!interacted) {
+        GI.Audio.click();
+      }
+    }
+
+    // Phase pulse firing (Space / Click)
     if (GI.Input.consumePulse()) {
       GI.Audio.unlock();
       GI.Audio.pulse(p.phase);
+      p.interactTimer = 0.3;
       const bx = p.x + Math.cos(p.angle) * 18;
       const by = p.y + Math.sin(p.angle) * 18;
       state.pulses.push(GI.Waves.createPulse(bx, by, p.phase));
@@ -345,8 +381,10 @@ window.GI = window.GI || {};
       p.animState = "startled";
     } else if (allDone && state.beacons.length > 0) {
       p.animState = "victory";
-    } else if (charging) {
+    } else if (charging || p.interactTimer > 0) {
       p.animState = "interacting";
+    } else if (onLadderOrStair && Math.abs(moveY) > 0) {
+      p.animState = "climbing";
     } else if (spd > 24) {
       p.animState = "walking";
     } else {

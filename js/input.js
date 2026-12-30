@@ -3,6 +3,7 @@ window.GI = window.GI || {};
 GI.Input = (function () {
   const keys = {};
   let pulseQueued = false;
+  let interactQueued = false;
 
   function init(canvas, callbacks) {
     window.addEventListener("keydown", (e) => {
@@ -14,6 +15,8 @@ GI.Input = (function () {
 
       if (code === "Space") {
         pulseQueued = true;
+      } else if (code === "KeyE") {
+        interactQueued = true;
       } else if (code === "KeyP" || code === "Escape") {
         callbacks.onPause && callbacks.onPause();
       } else if (code === "KeyR") {
@@ -44,9 +47,18 @@ GI.Input = (function () {
     return false;
   }
 
+  function consumeInteract() {
+    if (interactQueued) {
+      interactQueued = false;
+      return true;
+    }
+    return false;
+  }
+
   return {
     init,
     isDown,
     consumePulse,
+    consumeInteract,
   };
 })();
