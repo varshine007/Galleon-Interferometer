@@ -82,8 +82,8 @@ GI.Levels = [
     ],
   },
   {
-    name: "Level 4 — Coral Reef Channel",
-    hint: "Thread the stone jetties and watch out for patrolling mines in the narrow channel.",
+    name: "Level 4 — Gearworks & Ruins",
+    hint: "Align all 3 wave-splitters and 3 mirrors across the interconnected puzzle rooms!",
     player: { x: 110, y: 110, angle: 0.25 },
     emitters: [
       { x: 480, y: 120, amp: 0.85, k: 0.08, omega: 3.2, phase: 0 },
@@ -94,17 +94,25 @@ GI.Levels = [
       { x: 480, y: 290, r: 25, charge: 0, targetPhase: null },
       { x: 830, y: 470, r: 25, charge: 0, targetPhase: null },
     ],
+    splitters: [
+      { id: "S1", x1: 260, y1: 108, x2: 640, y2: 108, pos: 0.2, target: 0.5, snapped: false },
+      { id: "S2", x1: 320, y1: 290, x2: 640, y2: 290, pos: 0.25, target: 0.5, snapped: false },
+      { id: "S3", x1: 260, y1: 472, x2: 640, y2: 472, pos: 0.8, target: 0.5, snapped: false },
+    ],
+    mirrors: [
+      { id: "M1", x: 350, y: 170, switchX: 300, switchY: 205, targetAngle: 0, displayAngle: 0, inDir: { x: 1, y: 0 } },
+      { id: "M2", x: 600, y: 290, switchX: 650, switchY: 330, targetAngle: 0, displayAngle: 0, inDir: { x: -1, y: 0 } },
+      { id: "M3", x: 350, y: 410, switchX: 300, switchY: 375, targetAngle: 0, displayAngle: 0, inDir: { x: 1, y: 0 } },
+    ],
     mines: [
-      { x: 320, y: 200, r: 15, baseY: 200, ampY: 85, speed: 1.9 },
-      { x: 650, y: 300, r: 15, baseY: 300, ampY: 110, speed: 2.0 },
-      { x: 740, y: 210, r: 14, baseY: 210, ampY: 65, speed: 1.6 },
+      { x: 280, y: 210, r: 15, baseY: 210, ampY: 60, speed: 1.7 },
+      { x: 700, y: 300, r: 15, baseY: 300, ampY: 85, speed: 1.9 },
     ],
     walls: [
-      { x: 230, y: 0, w: 36, h: 210 },
-      { x: 230, y: 340, w: 36, h: 240 },
-      { x: 462, y: 170, w: 36, h: 70 },
-      { x: 462, y: 340, w: 36, h: 70 },
-      { x: 690, y: 150, w: 34, h: 280 },
+      { x: 210, y: 205, w: 120, h: 14 },
+      { x: 210, y: 365, w: 120, h: 14 },
+      { x: 660, y: 205, w: 120, h: 14 },
+      { x: 660, y: 365, w: 120, h: 14 },
     ],
   },
   {
