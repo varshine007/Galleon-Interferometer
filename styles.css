@@ -1,11 +1,11 @@
 :root {
-  --bg: #040d16;
-  --panel: rgba(9, 24, 38, 0.92);
-  --border: rgba(88, 196, 224, 0.28);
+  --bg: #020911;
+  --panel: rgba(6, 20, 32, 0.9);
+  --border: rgba(212, 168, 92, 0.32);
   --text: #e6f6ff;
-  --muted: #88b4cc;
+  --muted: #8eb6c9;
   --accent: #38e4ff;
-  --gold: #f5c96b;
+  --gold: #e8be6a;
   --danger: #ff5b6e;
   --ok: #3ce5a2;
 }
